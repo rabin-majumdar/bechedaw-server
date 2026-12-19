@@ -23,6 +23,7 @@ declare global {
     }
 }
 const JWKS = createRemoteJWKSet(new URL("/api/auth/jwks", env.authUrl));
+console.log("JWKS URL =", new URL("/api/auth/jwks", env.authUrl).href);
 
 export async function verifyJwt(req: Request, _res: Response, next: NextFunction) {
     try {
@@ -38,7 +39,8 @@ export async function verifyJwt(req: Request, _res: Response, next: NextFunction
                 audience: env.authUrl,
             });
             sub = payload.sub;
-        } catch {
+        } catch (e) {
+            console.error("JWT verify failed:", e);
             throw new AppError(401, "Invalid or expired token");
         }
         if (!sub) throw new AppError(401, "Invalid token");
