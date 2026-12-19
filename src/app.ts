@@ -5,6 +5,7 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { notFound, errorHandler } from "./middlewares/errorHandler.js";
 import usersRouter from "./modules/users/users.routes.js";
+import categoriesRouter from "./modules/categories/categories.routes.js";
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/users", usersRouter);
+app.use("/api/categories", categoriesRouter);
 app.use(notFound);
 app.use(errorHandler);
 
