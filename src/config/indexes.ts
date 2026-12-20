@@ -16,5 +16,15 @@ export async function ensureIndexes() {
     ]);
 
     await db.collection("notifications").createIndex({ userId: 1, createdAt: -1 });
+    await db.collection("sellerApplications").createIndexes([
+        {
+            key: { userId: 1 },
+            unique: true,
+            partialFilterExpression: { status: "pending" },
+            name: "one_pending_application_per_user",
+        },
+        { key: { status: 1, createdAt: -1 } },
+    ]);
+    await db.collection("users").createIndex({ role: 1, sellerStatus: 1 });
     console.log("Indexes ensured");
 }
