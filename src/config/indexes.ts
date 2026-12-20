@@ -15,5 +15,6 @@ export async function ensureIndexes() {
         { key: { views: -1 } },
     ]);
 
+    await db.collection("notifications").createIndex({ userId: 1, createdAt: -1 });
     console.log("Indexes ensured");
 }
