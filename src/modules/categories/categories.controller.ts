@@ -7,7 +7,35 @@ const categories = () => getDB().collection("categories");
 const listings = () => getDB().collection("listings");
 
 export async function listActive(_req: Request, res: Response) {
-    const data = await categories().find({ isActive: true }).sort({ name: 1 }).toArray();
+    const data = await categories()
+        .aggregate([
+            { $match: { isActive: true } },
+            {
+                $lookup: {
+                    from: "listings",
+                    let: { id: "$_id" },
+                    pipeline: [
+                        {
+                            $match: {
+                                $expr: {
+                                    $and: [
+                                        { $eq: ["$categoryId", "$$id"] },
+                                        { $eq: ["$status", "approved"] },
+                                        { $ne: ["$isDeleted", true] },
+                                    ],
+                                },
+                            },
+                        },
+                        { $count: "n" },
+                    ],
+                    as: "counts",
+                },
+            },
+            { $addFields: { listingCount: { $ifNull: [{ $arrayElemAt: ["$counts.n", 0] }, 0] } } },
+            { $project: { counts: 0 } },
+            { $sort: { name: 1 } },
+        ])
+        .toArray();
     res.json({ success: true, data });
 }
 
