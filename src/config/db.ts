@@ -1,14 +1,25 @@
 import { MongoClient, Db } from "mongodb";
 import { env } from "./env.js";
 
-export const client = new MongoClient(env.mongoUri);
+export const client = new MongoClient(env.mongoUri, { maxPoolSize: 10 });
 let db: Db;
+let connecting: Promise<Db> | null = null;
 
-export async function connectDB() {
-    await client.connect();
-    db = client.db("bechedaw");
-    console.log("MongoDB connected");
-    return db;
+export function connectDB() {
+    if (!connecting) {
+        connecting = client
+            .connect()
+            .then(() => {
+                db = client.db("bechedaw");
+                console.log("MongoDB connected");
+                return db;
+            })
+            .catch((err) => {
+                connecting = null;
+                throw err;
+            });
+    }
+    return connecting;
 }
 
 export function getDB() {

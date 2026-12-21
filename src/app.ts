@@ -3,6 +3,8 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import { env } from "./config/env.js";
+import { connectDB } from "./config/db.js";
+import { ensureIndexes } from "./config/indexes.js";
 import { notFound, errorHandler } from "./middlewares/errorHandler.js";
 import usersRouter from "./modules/users/users.routes.js";
 import adminUsersRouter from "./modules/users/users.admin.routes.js";
@@ -15,6 +17,24 @@ const app = express();
 app.use(helmet());
 app.use(cors({ origin: env.clientUrl, credentials: true }));
 app.use(morgan("dev"));
+
+let ready: Promise<unknown> | null = null;
+function ensureReady() {
+    if (!ready) {
+        ready = connectDB()
+            .then(() => ensureIndexes().catch((e) => console.error("Index error:", e)))
+            .catch((err) => {
+                ready = null;
+                throw err;
+            });
+    }
+    return ready;
+}
+
+app.use((_req, _res, next) => {
+    ensureReady().then(() => next(), next);
+});
+
 
 app.use(express.json());
 
