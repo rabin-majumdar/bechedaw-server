@@ -6,11 +6,15 @@ import { env } from "./config/env.js";
 import { connectDB } from "./config/db.js";
 import { ensureIndexes } from "./config/indexes.js";
 import { notFound, errorHandler } from "./middlewares/errorHandler.js";
+import { asyncHandler } from "./middlewares/asyncHandler.js";
 import usersRouter from "./modules/users/users.routes.js";
 import adminUsersRouter from "./modules/users/users.admin.routes.js";
 import categoriesRouter from "./modules/categories/categories.routes.js";
 import listingsRouter from "./modules/listings/listings.routes.js";
 import sellerApplicationsRouter from "./modules/sellerApplications/sellerApplications.routes.js";
+import ordersRouter from "./modules/orders/orders.routes.js";
+import paymentsRouter from "./modules/payments/payments.routes.js";
+import { webhook } from "./modules/payments/payments.controller.js";
 
 const app = express();
 
@@ -35,6 +39,7 @@ app.use((_req, _res, next) => {
     ensureReady().then(() => next(), next);
 });
 
+app.post("/api/payments/webhook", express.raw({ type: "application/json" }), asyncHandler(webhook));
 
 app.use(express.json());
 
@@ -47,6 +52,8 @@ app.use("/api/admin/users", adminUsersRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/listings", listingsRouter);
 app.use("/api/seller-applications", sellerApplicationsRouter);
+app.use("/api/orders", ordersRouter);
+app.use("/api/payments", paymentsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
