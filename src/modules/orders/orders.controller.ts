@@ -234,6 +234,17 @@ const withParties: Document[] = [
             },
         },
     },
+
+    {
+        $lookup: {
+            from: "reviews",
+            localField: "_id",
+            foreignField: "orderId",
+            pipeline: [{ $project: { rating: 1, comment: 1, createdAt: 1 } }],
+            as: "review",
+        },
+    },
+    { $addFields: { review: { $arrayElemAt: ["$review", 0] } } },
 ];
 
 function filters(q: Request["query"]) {
