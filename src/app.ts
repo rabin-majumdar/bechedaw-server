@@ -14,6 +14,8 @@ import listingsRouter from "./modules/listings/listings.routes.js";
 import sellerApplicationsRouter from "./modules/sellerApplications/sellerApplications.routes.js";
 import ordersRouter from "./modules/orders/orders.routes.js";
 import paymentsRouter from "./modules/payments/payments.routes.js";
+import reviewsRouter from "./modules/reviews/reviews.routes.js";
+import notificationsRouter from "./modules/notifications/notifications.routes.js";
 import { webhook } from "./modules/payments/payments.controller.js";
 
 const app = express();
@@ -63,6 +65,8 @@ app.use("/api/listings", listingsRouter);
 app.use("/api/seller-applications", sellerApplicationsRouter);
 app.use("/api/orders", ordersRouter);
 app.use("/api/payments", paymentsRouter);
+app.use("/api/reviews", reviewsRouter);
+app.use("/api/notifications", notificationsRouter);
 
 app.use(notFound);
 app.use(errorHandler);

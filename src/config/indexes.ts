@@ -45,5 +45,13 @@ export async function ensureIndexes() {
         { key: { buyerId: 1, createdAt: -1 } },
         { key: { sellerId: 1, createdAt: -1 } },
     ]);
+
+    await db.collection("reviews").createIndexes([
+        { key: { orderId: 1 }, unique: true },
+        { key: { sellerId: 1, createdAt: -1 } },
+        { key: { reviewerId: 1, createdAt: -1 } },
+        { key: { rating: 1, createdAt: -1 } },
+    ]);
+
     console.log("Indexes ensured");
 }
