@@ -43,6 +43,15 @@ app.post("/api/payments/webhook", express.raw({ type: "application/json" }), asy
 
 app.use(express.json());
 
+app.get("/", (_req, res) => {
+    res.json({
+        success: true,
+        name: "Bechedaw.com API",
+        message: "Community marketplace for pre-owned goods",
+        health: "/api/health",
+    });
+});
+
 app.get("/api/health", (_req, res) => {
     res.json({ success: true, message: "Bechedaw API is running" });
 });
