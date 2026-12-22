@@ -17,6 +17,7 @@ import paymentsRouter from "./modules/payments/payments.routes.js";
 import reviewsRouter from "./modules/reviews/reviews.routes.js";
 import notificationsRouter from "./modules/notifications/notifications.routes.js";
 import { webhook } from "./modules/payments/payments.controller.js";
+import analyticsRouter from "./modules/analytics/analytics.routes.js";
 
 const app = express();
 
@@ -67,6 +68,7 @@ app.use("/api/orders", ordersRouter);
 app.use("/api/payments", paymentsRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/notifications", notificationsRouter);
+app.use("/api/analytics", analyticsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
