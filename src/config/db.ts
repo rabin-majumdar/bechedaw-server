@@ -1,7 +1,10 @@
 import { MongoClient, Db } from "mongodb";
 import { env } from "./env.js";
 
-export const client = new MongoClient(env.mongoUri, { maxPoolSize: 10 });
+export const client = new MongoClient(env.mongoUri, {
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 8000,
+});
 let db: Db;
 let connecting: Promise<Db> | null = null;
 
