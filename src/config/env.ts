@@ -18,4 +18,5 @@ export const env = {
     stripeCurrency: (process.env.STRIPE_CURRENCY || "bdt").toLowerCase(),
     bdtPerUsd: Number(process.env.BDT_PER_USD) || 120,
     geminiKey: process.env.GEMINI_API_KEY || "",
+    geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
 };
