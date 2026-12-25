@@ -171,6 +171,33 @@ export async function requestRefund(req: Request, res: Response) {
     res.json({ success: true, message: "Refund request submitted" });
 }
 
+export async function rejectRefund(req: Request, res: Response) {
+    const order = await loadOrder(req);
+    if (order.refundRequest?.status !== "requested") {
+        throw new AppError(409, "There is no pending refund request for this order");
+    }
+    const now = new Date();
+    await orders().updateOne(
+        { _id: order._id },
+        {
+            $set: {
+                "refundRequest.status": "rejected",
+                "refundRequest.adminNote": req.body.reason,
+                "refundRequest.reviewedAt": now,
+                updatedAt: now,
+            },
+        }
+    );
+    await createNotification({
+        userId: order.buyerId,
+        type: "refund_rejected",
+        title: "Refund request declined",
+        message: `Your refund request for "${order.listingSnapshot.title}" was declined. Reason: ${req.body.reason}`,
+        link: `/dashboard/user/orders/${order._id}`,
+    });
+    res.json({ success: true, message: "Refund request declined" });
+}
+
 export async function refund(req: Request, res: Response) {
     const order = await loadOrder(req);
     if (order.paymentStatus !== "paid" || !["confirmed", "shipped", "delivered"].includes(order.status)) {

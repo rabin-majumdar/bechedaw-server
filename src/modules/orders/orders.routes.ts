@@ -21,5 +21,6 @@ router.patch("/:id/ship", requireApprovedSeller, asyncHandler(c.ship));
 router.patch("/:id/deliver", asyncHandler(c.deliver));
 router.post("/:id/refund-request", validate(reasonSchema), asyncHandler(c.requestRefund));
 router.post("/:id/refund", requireRole("admin"), validate(reasonSchema), asyncHandler(c.refund));
+router.post("/:id/refund-reject", requireRole("admin"), validate(reasonSchema), asyncHandler(c.rejectRefund));
 
 export default router;
