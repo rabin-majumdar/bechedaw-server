@@ -60,13 +60,15 @@ export async function list(req: Request, res: Response) {
         if (!PAYMENT_STATUSES.includes(status)) throw new AppError(400, "Invalid status");
         match.status = status;
 
-        const search = str(req.query.search);
-        if (search) {
-            const or: Document[] = [{ transactionId: { $regex: escapeRegex(search), $options: "i" } }];
-            if (ObjectId.isValid(search)) or.push({ orderId: new ObjectId(search) });
-            match.$or = or;
-        }
     }
+
+    const search = str(req.query.search);
+    if (search) {
+        const or: Document[] = [{ transactionId: { $regex: escapeRegex(search), $options: "i" } }];
+        if (ObjectId.isValid(search)) or.push({ orderId: new ObjectId(search) });
+        match.$or = or;
+    }
+
     if (!isAdmin) {
         if (str(req.query.as) === "seller") {
             if (user.role !== "seller" || user.sellerStatus !== "approved") {
