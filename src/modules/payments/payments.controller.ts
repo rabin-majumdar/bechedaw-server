@@ -5,7 +5,7 @@ import { env } from "../../config/env.js";
 import { getDB } from "../../config/db.js";
 import { getStripe } from "../../config/stripe.js";
 import { AppError } from "../../middlewares/errorHandler.js";
-import { paging, str } from "../../utils/query.js";
+import { escapeRegex, paging, str } from "../../utils/query.js";
 import { finalizePayment } from "../orders/orders.service.js";
 
 const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"];
@@ -59,6 +59,13 @@ export async function list(req: Request, res: Response) {
     if (status) {
         if (!PAYMENT_STATUSES.includes(status)) throw new AppError(400, "Invalid status");
         match.status = status;
+
+        const search = str(req.query.search);
+        if (search) {
+            const or: Document[] = [{ transactionId: { $regex: escapeRegex(search), $options: "i" } }];
+            if (ObjectId.isValid(search)) or.push({ orderId: new ObjectId(search) });
+            match.$or = or;
+        }
     }
     if (!isAdmin) {
         if (str(req.query.as) === "seller") {
@@ -104,5 +111,18 @@ export async function list(req: Request, res: Response) {
         success: true,
         data: result.data,
         pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+}
+
+export async function summary(_req: Request, res: Response) {
+    const rows = await getDB()
+        .collection("payments")
+        .aggregate([{ $group: { _id: "$status", count: { $sum: 1 }, total: { $sum: "$amount" } } }])
+        .toArray();
+    const by = Object.fromEntries(rows.map((r) => [String(r._id), { count: r.count as number, total: r.total as number }]));
+    const zero = { count: 0, total: 0 };
+    res.json({
+        success: true,
+        data: { paid: by.paid ?? zero, refunded: by.refunded ?? zero, failed: by.failed ?? zero, pending: by.pending ?? zero },
     });
 }
