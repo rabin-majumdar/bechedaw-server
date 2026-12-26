@@ -1,10 +1,15 @@
 import { MongoClient, Db } from "mongodb";
+import { attachDatabasePool } from "@vercel/functions";
 import { env } from "./env.js";
 
 export const client = new MongoClient(env.mongoUri, {
     maxPoolSize: 10,
-    serverSelectionTimeoutMS: 8000,
+    serverSelectionTimeoutMS: 15000,
+    connectTimeoutMS: 15000,
 });
+
+attachDatabasePool(client);
+
 let db: Db;
 let connecting: Promise<Db> | null = null;
 
